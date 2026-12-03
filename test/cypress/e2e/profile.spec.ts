@@ -12,6 +12,7 @@ describe('/profile', () => {
       cy.get('#submitUrl').click()
       cy.visit('/')
       cy.expectChallengeSolved({ challenge: 'SSRF' })
+      cy.location('pathname').should('eq', '/')
     })
   })
 
@@ -63,6 +64,7 @@ describe('/profile', () => {
           // void browser.driver.sleep(10000);
           // void browser.waitForAngularEnabled(true);
           cy.expectChallengeSolved({ challenge: 'SSTi' })
+          cy.location('pathname').should('eq', '/')
         }
       })
     })

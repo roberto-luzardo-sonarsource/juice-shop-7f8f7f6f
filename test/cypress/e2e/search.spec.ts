@@ -26,6 +26,7 @@ describe('/#/search', () => {
         )
         .type('{enter}')
       cy.expectChallengeSolved({ challenge: 'Bonus Payload' })
+      cy.location('hash').should('contain', '/search')
     })
   })
 })
@@ -35,7 +36,9 @@ describe('/rest/products/search', () => {
     it('query param in product search endpoint should be susceptible to UNION SQL injection attacks', () => {
       cy.request(
         "/rest/products/search?q=')) union select id,'2','3',email,password,'6','7','8','9' from users--"
-      )
+      ).then((response) => {
+        expect(response.status).to.eq(200)
+      })
       cy.expectChallengeSolved({ challenge: 'User Credentials' })
     })
   })
@@ -44,7 +47,9 @@ describe('/rest/products/search', () => {
     it('query param in product search endpoint should be susceptible to UNION SQL injection attacks', () => {
       cy.request(
         "/rest/products/search?q=')) union select sql,'2','3','4','5','6','7','8','9' from sqlite_master--"
-      )
+      ).then((response) => {
+        expect(response.status).to.eq(200)
+      })
       cy.expectChallengeSolved({ challenge: 'Database Schema' })
     })
   })
@@ -58,21 +63,21 @@ describe('/rest/products/search', () => {
     })
 
     it('search query should logically reveal the special product', () => {
-      cy.request("/rest/products/search?q='))--")
-        .its('body')
-        .then((sourceContent) => {
-          cy.task<Product>('GetPastebinLeakProduct').then((pastebinLeakProduct: Product) => {
-            let foundProduct = false
+      cy.request("/rest/products/search?q='))--").then((response) => {
+        expect(response.status).to.eq(200)
 
-            sourceContent.data.forEach((product: Product) => {
-              if (product.name === pastebinLeakProduct.name) {
-                foundProduct = true
-              }
-            })
-            // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-            expect(foundProduct).to.be.true
+        cy.task<Product>('GetPastebinLeakProduct').then((pastebinLeakProduct: Product) => {
+          let foundProduct = false
+
+          response.body.data.forEach((product: Product) => {
+            if (product.name === pastebinLeakProduct.name) {
+              foundProduct = true
+            }
           })
+          // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+          expect(foundProduct).to.be.true
         })
+      })
     })
   })
 
@@ -85,21 +90,21 @@ describe('/rest/products/search', () => {
     })
 
     it('search query should reveal logically deleted christmas special product on SQL injection attack', () => {
-      cy.request("/rest/products/search?q='))--")
-        .its('body')
-        .then((sourceContent) => {
-          cy.task<Product>('GetChristmasProduct').then((christmasProduct: Product) => {
-            let foundProduct = false
+      cy.request("/rest/products/search?q='))--").then((response) => {
+        expect(response.status).to.eq(200)
 
-            sourceContent.data.forEach((product: Product) => {
-              if (product.name === christmasProduct.name) {
-                foundProduct = true
-              }
-            })
-            // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-            expect(foundProduct).to.be.true
+        cy.task<Product>('GetChristmasProduct').then((christmasProduct: Product) => {
+          let foundProduct = false
+
+          response.body.data.forEach((product: Product) => {
+            if (product.name === christmasProduct.name) {
+              foundProduct = true
+            }
           })
+          // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+          expect(foundProduct).to.be.true
         })
+      })
     })
 
     it('should be able to place Christmas product into shopping card by id', () => {
@@ -131,6 +136,7 @@ describe('/rest/products/search', () => {
                   if (response.status === 201) {
                     console.log('Success')
                   }
+                  expect(response.status).to.eq(200)
                 })
               }
             })

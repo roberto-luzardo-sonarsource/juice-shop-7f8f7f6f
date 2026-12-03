@@ -37,6 +37,7 @@ describe('/#/basket', () => {
         cy.visit('/#/order-summary')
         cy.get('#checkoutButton').click()
         cy.expectChallengeSolved({ challenge: 'Payback Time' })
+        cy.location('hash').should('contain', '/order-completion/')
       })
     })
 
@@ -50,13 +51,14 @@ describe('/#/basket', () => {
 
         // TODO Verify functionally that it's not the basket of the admin
         cy.expectChallengeSolved({ challenge: 'View Basket' })
+        cy.get('.mat-mdc-row').should('have.length.greaterThan', 0)
       })
     })
 
     describe('challenge "basketManipulateChallenge"', () => {
       it('should manipulate basket of other user instead of the one associated to logged-in user', () => {
         cy.window().then(async () => {
-          await fetch(`${Cypress.config('baseUrl')}/api/BasketItems/`, {
+          const response = await fetch(`${Cypress.config('baseUrl')}/api/BasketItems/`, {
             method: 'POST',
             cache: 'no-cache',
             headers: {
@@ -65,6 +67,7 @@ describe('/#/basket', () => {
             },
             body: '{ "ProductId": 14,"BasketId":"1","quantity":1,"BasketId":"2" }'
           })
+          expect(response.status).to.eq(200)
         })
         cy.expectChallengeSolved({ challenge: 'Manipulate Basket' })
       })
@@ -99,12 +102,17 @@ describe('/#/basket', () => {
         cy.get('.nextButton').click()
         cy.get('#checkoutButton').click()
         cy.expectChallengeSolved({ challenge: 'Expired Coupon' })
+        cy.location('hash').should('contain', '/order-completion/')
       })
     })
 
     describe('challenge "forgedCoupon"', () => {
       it('should be able to access file /ftp/coupons_2013.md.bak with poison null byte attack', () => {
-        cy.request(`${Cypress.config('baseUrl')}/ftp/coupons_2013.md.bak%2500.md`)
+        cy.request(`${Cypress.config('baseUrl')}/ftp/coupons_2013.md.bak%2500.md`).then(
+          (response) => {
+            expect(response.status).to.eq(200)
+          }
+        )
       })
 
       it('should be possible to add a product in the basket', () => {
@@ -128,6 +136,7 @@ describe('/#/basket', () => {
           if (response.status === 201) {
             console.log('Success')
           }
+          expect(response.status).to.eq(200)
         })
       })
 
@@ -142,12 +151,14 @@ describe('/#/basket', () => {
           cy.get('#coupon').type(coupon)
           cy.get('#applyCouponButton').click()
         })
+        cy.get('#collapseCouponElement .confirmation').should('contain', '90%')
       })
 
       it('should be possible to place an order with a forged coupon', () => {
         cy.visit('/#/order-summary')
         cy.get('#checkoutButton').click()
         cy.expectChallengeSolved({ challenge: 'Forged Coupon' })
+        cy.location('hash').should('contain', '/order-completion/')
       })
     })
   })
