@@ -8,6 +8,7 @@ describe('/', () => {
         )
       })
       cy.visit('/')
+      cy.url().should('match', /\/search/)
       cy.expectChallengeSolved({ challenge: 'Unsigned JWT' })
     })
   })
@@ -23,7 +24,7 @@ describe('/', () => {
             )
           })
           cy.visit('/#/')
-
+          cy.url().should('match', /\/search/)
           cy.expectChallengeSolved({ challenge: 'Forged Signed JWT' })
         }
       })

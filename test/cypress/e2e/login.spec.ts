@@ -8,6 +8,8 @@ describe('/#/login', () => {
       cy.get('#email').type("' or 1=1--")
       cy.get('#password').type('a')
       cy.get('#loginButton').click()
+
+      cy.url().should('match', /\/search/)
     })
 
     it('should log in Admin with SQLI attack on email field using "admin@<juice-sh.op>\'--"', () => {
@@ -18,6 +20,7 @@ describe('/#/login', () => {
           cy.get('#loginButton').click()
         }
       )
+      cy.url().should('match', /\/search/)
       cy.expectChallengeSolved({ challenge: 'Login Admin' })
     })
   })
@@ -31,6 +34,7 @@ describe('/#/login', () => {
           cy.get('#loginButton').click()
         }
       )
+      cy.url().should('match', /\/search/)
       cy.expectChallengeSolved({ challenge: 'Login Jim' })
     })
   })
@@ -44,6 +48,7 @@ describe('/#/login', () => {
           cy.get('#loginButton').click()
         }
       )
+      cy.url().should('match', /\/search/)
       cy.expectChallengeSolved({ challenge: 'Login Bender' })
     })
   })
@@ -57,6 +62,7 @@ describe('/#/login', () => {
           cy.get('#loginButton').click()
         }
       )
+      cy.url().should('match', /\/search/)
       cy.expectChallengeSolved({ challenge: 'Password Strength' })
     })
   })
@@ -70,6 +76,7 @@ describe('/#/login', () => {
           cy.get('#loginButton').click()
         }
       )
+      cy.url().should('match', /\/search/)
       cy.expectChallengeSolved({ challenge: 'Login Support Team' })
     })
   })
@@ -83,6 +90,7 @@ describe('/#/login', () => {
           cy.get('#loginButton').click()
         }
       )
+      cy.url().should('match', /\/search/)
       cy.expectChallengeSolved({ challenge: 'Login MC SafeSearch' })
     })
   })
@@ -96,6 +104,7 @@ describe('/#/login', () => {
           cy.get('#loginButton').click()
         }
       )
+      cy.url().should('match', /\/search/)
       cy.expectChallengeSolved({ challenge: 'Login Amy' })
     })
   })
@@ -109,6 +118,7 @@ describe('/#/login', () => {
           cy.get('#loginButton').click()
         }
       )
+      cy.url().should('match', /\/search/)
       cy.expectChallengeSolved({ challenge: 'Leaked Access Logs' })
     })
   })
@@ -122,6 +132,7 @@ describe('/#/login', () => {
           cy.get('#loginButton').click()
         }
       )
+      cy.url().should('match', /\/2fa\/enter/)
 
       cy.task<string>('GenerateAuthenticator', 'IFTXE3SPOEYVURT2MRYGI52TKJ4HC3KH').then(
         (totpToken: string) => {
@@ -139,6 +150,7 @@ describe('/#/login', () => {
       cy.get('#password').type('bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI=')
       cy.get('#loginButton').click()
 
+      cy.url().should('match', /\/search/)
       cy.expectChallengeSolved({ challenge: 'Login Bjoern' })
     })
   })
@@ -148,6 +160,8 @@ describe('/#/login', () => {
       cy.get('#email').type("' or deletedAt IS NOT NULL--")
       cy.get('#password').type('a')
       cy.get('#loginButton').click()
+
+      cy.url().should('match', /\/search/)
     })
 
     it('should be able to log in as chris.pike@juice-sh.op by using "chris.pike@juice-sh.op\' --"', () => {
@@ -158,6 +172,7 @@ describe('/#/login', () => {
           cy.get('#loginButton').click()
         }
       )
+      cy.url().should('match', /\/search/)
       cy.expectChallengeSolved({ challenge: 'GDPR Data Erasure' })
     })
   })
@@ -169,6 +184,7 @@ describe('/#/login', () => {
       )
       cy.get('#password').type('a')
       cy.get('#loginButton').click()
+      cy.url().should('match', /\/search/)
       cy.expectChallengeSolved({ challenge: 'Ephemeral Accountant' })
     })
   })
@@ -182,6 +198,7 @@ describe('/#/login', () => {
           cy.get('#loginButton').click()
         }
       )
+      cy.url().should('match', /\/search/)
       cy.expectChallengeSolved({ challenge: 'Exposed credentials' })
     })
   })

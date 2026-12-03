@@ -62,9 +62,7 @@ describe('/#/register', () => {
             role: 'admin'
           })
         })
-        if (response.status === 201) {
-          console.log('Success')
-        }
+        expect(response.status).to.equal(201)
       })
       cy.expectChallengeSolved({ challenge: 'Admin Registration' })
     })
@@ -84,9 +82,7 @@ describe('/#/register', () => {
             password: 'ThereCanBeOnlyOne'
           })
         })
-        if (response.status === 201) {
-          console.log('Success')
-        }
+        expect(response.status).to.equal(201)
       })
       cy.expectChallengeSolved({ challenge: 'Repetitive Registration' })
     })
@@ -107,9 +103,7 @@ describe('/#/register', () => {
             passwordRepeat: ''
           })
         })
-        if (response.status === 201) {
-          console.log('Success')
-        }
+        expect(response.status).to.equal(201)
       })
       cy.expectChallengeSolved({ challenge: 'Empty User Registration' })
     })
