@@ -27,6 +27,7 @@ describe('/#/privacy-security/data-export', () => {
       cy.get('#formatControl').contains('JSON').click()
       cy.get('#submitButton').click()
       cy.expectChallengeSolved({ challenge: 'GDPR Data Theft' })
+      cy.location('hash').should('eq', '#/privacy-security/data-export')
     })
   })
 })
