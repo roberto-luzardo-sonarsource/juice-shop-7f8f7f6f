@@ -21,11 +21,12 @@ describe('/#/complain', () => {
         const data = new FormData()
         data.append('file', blob, 'invalidSizeForClient.pdf')
 
-        await fetch(`${Cypress.config('baseUrl')}/file-upload`, {
+        const response = await fetch(`${Cypress.config('baseUrl')}/file-upload`, {
           method: 'POST',
           cache: 'no-cache',
           body: data
         })
+        expect(response.status).to.equal(204)
       })
       cy.expectChallengeSolved({ challenge: 'Upload Size' })
     })
@@ -38,11 +39,12 @@ describe('/#/complain', () => {
         const blob = new Blob(['test'], { type: 'application/x-msdownload' })
         data.append('file', blob, 'invalidTypeForClient.exe')
 
-        await fetch(`${Cypress.config('baseUrl')}/file-upload`, {
+        const response = await fetch(`${Cypress.config('baseUrl')}/file-upload`, {
           method: 'POST',
           cache: 'no-cache',
           body: data
         })
+        expect(response.status).to.equal(204)
       })
       cy.expectChallengeSolved({ challenge: 'Upload Type' })
     })
@@ -53,6 +55,7 @@ describe('/#/complain', () => {
       cy.get('#complaintMessage').type('XML all the way!')
       cy.get('#file').selectFile('test/files/deprecatedTypeForServer.xml')
       cy.get('#submitButton').click()
+      cy.get('#file').should('have.value', '')
       cy.expectChallengeSolved({ challenge: 'Deprecated Interface' })
     })
   })
@@ -64,6 +67,9 @@ describe('/#/complain', () => {
           cy.get('#complaintMessage').type('XXE File Exfiltration Windows!')
           cy.get('#file').selectFile('test/files/xxeForWindows.xml')
           cy.get('#submitButton').click()
+          cy.get('#file').should('have.value', '')
+        } else {
+          cy.wrap(isDocker).should('be.true')
         }
       })
     })
@@ -74,6 +80,9 @@ describe('/#/complain', () => {
           cy.get('#complaintMessage').type('XXE File Exfiltration Linux!')
           cy.get('#file').selectFile('test/files/xxeForLinux.xml')
           cy.get('#submitButton').click()
+          cy.get('#file').should('have.value', '')
+        } else {
+          cy.wrap(isDocker).should('be.true')
         }
       })
     })
@@ -82,6 +91,8 @@ describe('/#/complain', () => {
       cy.task('isDocker').then((isDocker) => {
         if (!isDocker) {
           cy.expectChallengeSolved({ challenge: 'XXE Data Access' })
+        } else {
+          cy.wrap(isDocker).should('be.true')
         }
       })
     })
@@ -95,6 +106,8 @@ describe('/#/complain', () => {
           cy.get('#file').selectFile('test/files/xxeDevRandom.xml')
           cy.get('#submitButton').click()
           cy.wait(5000) // Wait for 2.5x timeout of XML parser
+        } else {
+          cy.wrap(isDocker).should('be.true')
         }
       })
     })
@@ -106,6 +119,8 @@ describe('/#/complain', () => {
           cy.get('#file').selectFile('test/files/xxeQuadraticBlowup.xml')
           cy.get('#submitButton').click()
           cy.wait(5000) // Wait for 2.5x timeout of XML parser
+        } else {
+          cy.wrap(isDocker).should('be.true')
         }
       })
     })
@@ -128,6 +143,8 @@ describe('/#/complain', () => {
           cy.get('#submitButton').click()
           cy.wait(5000) // Wait for 2.5x possible timeout of YAML parser
           cy.expectChallengeSolved({ challenge: 'Memory Bomb' })
+        } else {
+          cy.wrap(isDocker).should('be.true')
         }
       })
     })
@@ -141,6 +158,8 @@ describe('/#/complain', () => {
           cy.get('#file').selectFile('test/files/arbitraryFileWrite.zip')
           cy.get('#submitButton').click()
           cy.expectChallengeSolved({ challenge: 'Arbitrary File Write' })
+        } else {
+          cy.wrap(isDocker).should('be.true')
         }
       })
     })

@@ -82,6 +82,7 @@ describe('/#/contact', () => {
       cy.get('#comment').type('express-jwt 0.1.3 has broken crypto.')
 
       cy.get('#submitButton').click({ force: true }) // FIXME Analyze Cypress recordings to properly fix behavior during test
+      cy.get('#comment').should('have.value', '')
       cy.expectChallengeSolved({ challenge: 'Vulnerable Library' })
     })
   })
@@ -93,6 +94,7 @@ describe('/#/contact', () => {
         'The following libraries are bad for crypto: z85, base85, md5 and hashids'
       )
       cy.get('#submitButton').click({ force: true }) // FIXME Analyze Cypress recordings to properly fix behavior during test
+      cy.get('#comment').should('have.value', '')
       cy.expectChallengeSolved({ challenge: 'Weird Crypto' })
     })
   })
@@ -104,6 +106,7 @@ describe('/#/contact', () => {
         'You are a typosquatting victim of this NPM package: epilogue-js'
       )
       cy.get('#submitButton').click({ force: true }) // FIXME Analyze Cypress recordings to properly fix behavior during test
+      cy.get('#comment').should('have.value', '')
       cy.expectChallengeSolved({ challenge: 'Legacy Typosquatting' })
     })
   })
@@ -115,6 +118,7 @@ describe('/#/contact', () => {
         'You are a typosquatting victim of this NPM package: ngy-cookie'
       )
       cy.get('#submitButton').click({ force: true }) // FIXME Analyze Cypress recordings to properly fix behavior during test
+      cy.get('#comment').should('have.value', '')
       cy.expectChallengeSolved({ challenge: 'Frontend Typosquatting' })
     })
   })
@@ -126,6 +130,7 @@ describe('/#/contact', () => {
         'Pickle Rick is hiding behind one of the support team ladies'
       )
       cy.get('#submitButton').click({ force: true }) // FIXME Analyze Cypress recordings to properly fix behavior during test
+      cy.get('#comment').should('have.value', '')
       cy.expectChallengeSolved({ challenge: 'Steganography' })
     })
   })
@@ -149,6 +154,8 @@ describe('/#/contact', () => {
           console.log(responseJson)
 
           await sendPostRequest(responseJson)
+        } else {
+          expect(response.status).to.equal(200)
         }
 
         async function sendPostRequest (captcha: {
@@ -171,9 +178,7 @@ describe('/#/contact', () => {
               })
             }
           )
-          if (response.status === 201) {
-            console.log('Success')
-          }
+          expect(response.status).to.equal(201)
         }
       })
       cy.expectChallengeSolved({ challenge: 'Zero Stars' })
@@ -197,13 +202,15 @@ describe('/#/contact', () => {
             const responseJson = await response.json()
 
             await sendPostRequest(responseJson)
+          } else {
+            expect(response.status).to.equal(200)
           }
 
           async function sendPostRequest (captcha: {
             captchaId: number
             answer: string
           }) {
-            await fetch(`${Cypress.config('baseUrl')}/api/Feedbacks`, {
+            const response = await fetch(`${Cypress.config('baseUrl')}/api/Feedbacks`, {
               method: 'POST',
               cache: 'no-cache',
               headers: {
@@ -216,6 +223,7 @@ describe('/#/contact', () => {
                 rating: 3
               })
             })
+            expect(response.status).to.equal(201)
           }
         }
       })
@@ -230,6 +238,7 @@ describe('/#/contact', () => {
         'Turn on 2FA! Now!!! https://github.com/eslint/eslint-scope/issues/39'
       )
       cy.get('#submitButton').click({ force: true }) // FIXME Analyze Cypress recordings to properly fix behavior during test
+      cy.get('#comment').should('have.value', '')
       cy.expectChallengeSolved({ challenge: 'Supply Chain Attack' })
     })
   })
@@ -243,6 +252,7 @@ describe('/#/contact', () => {
         )
       })
       cy.get('#submitButton').click({ force: true }) // FIXME Analyze Cypress recordings to properly fix behavior during test
+      cy.get('#comment').should('have.value', '')
       cy.expectChallengeSolved({ challenge: 'Leaked Unsafe Product' })
     })
   })

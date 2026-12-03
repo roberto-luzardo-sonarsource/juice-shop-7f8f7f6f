@@ -18,7 +18,9 @@ describe('/#/administration', () => {
     it('should be possible for any admin user to delete feedback', () => {
       cy.visit('/#/administration')
       cy.wait(1000)
+      cy.intercept('DELETE', '/api/Feedbacks/*').as('deleteFeedback')
       cy.get('.mat-mdc-cell.mat-column-remove > button').first().click()
+      cy.wait('@deleteFeedback').its('response.statusCode').should('eq', 200)
       cy.expectChallengeSolved({ challenge: 'Five-Star Feedback' })
     })
   })
