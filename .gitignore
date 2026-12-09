@@ -46,6 +46,9 @@ out/
 assets/
 !frontend/src/assets/
 
+# Secrets
+/encryptionkeys/jwt.key
+
 # Custom configuration files
 config/*.yml
 !config/addo.yml
